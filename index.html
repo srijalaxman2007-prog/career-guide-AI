@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerGuide AI — Career companion</title>
+<style>
+
+:root { --ink: #182235; --muted: #667085; --line: #e6e9f0; --paper: #f7f8fc; --purple: #6558d9; --teal: #0e9f86; --white: #fff; }
+
+* { box-sizing: border-box; }
+
+body { margin: 0px; background: var(--paper); color: var(--ink); font: 15px / 1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+header { height: 68px; background: rgb(255, 255, 255); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0px max(5vw, 20px); position: sticky; top: 0px; z-index: 5; }
+
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 17px; }
+
+.logo { width: 36px; height: 36px; border-radius: 12px; background: rgb(238, 234, 255); color: var(--purple); display: grid; place-items: center; font-size: 22px; }
+
+.sub { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+
+.pill { border-radius: 30px; background: rgb(255, 245, 223); color: rgb(139, 91, 0); padding: 6px 11px; font-size: 11px; font-weight: 700; }
+
+main { max-width: 1050px; margin: auto; padding: 32px 20px 50px; }
+
+.hero { background: linear-gradient(120deg, rgb(33, 27, 85), rgb(85, 70, 185) 65%, rgb(122, 107, 224)); border-radius: 25px; color: rgb(255, 255, 255); padding: 38px 42px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; overflow: hidden; min-height: 270px; }
+
+.eyebrow { font-size: 10px; letter-spacing: 2px; font-weight: 800; color: rgb(188, 181, 255); }
+
+.hero h1 { font-size: clamp(32px, 5vw, 49px); line-height: 1.08; margin: 10px 0px; }
+
+.hero em { color: rgb(201, 245, 237); font-style: normal; }
+
+.hero p { color: rgb(225, 222, 253); max-width: 520px; }
+
+.primary { display: inline-block; border: 0px; border-radius: 10px; background: rgb(255, 255, 255); color: rgb(51, 43, 131); font-weight: 800; padding: 11px 16px; text-decoration: none; cursor: pointer; }
+
+.art { display: grid; place-items: center; }
+
+.artbox { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.267); border-radius: 20px; padding: 24px; width: min(240px, 100%); transform: rotate(3deg); }
+
+.artbox small { letter-spacing: 2px; color: rgb(210, 206, 255); }
+
+.artbox strong { display: block; font-size: 26px; line-height: 1.2; margin: 15px 0px; }
+
+.bars { display: flex; gap: 7px; align-items: end; height: 38px; }
+
+.bars i { display: block; width: 22px; border-radius: 5px 5px 0px 0px; background: rgb(166, 240, 223); }
+
+.bars i:nth-child(1) { height: 35%; }
+
+.bars i:nth-child(2) { height: 60%; }
+
+.bars i:nth-child(3) { height: 45%; }
+
+.bars i:nth-child(4) { height: 85%; }
+
+.bars i:nth-child(5) { height: 100%; }
+
+.section { margin-top: 34px; }
+
+.sectionhead { display: flex; justify-content: space-between; align-items: end; gap: 15px; }
+
+.sectionhead h2 { margin: 3px 0px 14px; font-size: 25px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.tabs { display: flex; gap: 8px; overflow: auto; padding: 5px 0px 14px; }
+
+.tab { white-space: nowrap; border: 1px solid var(--line); background: rgb(255, 255, 255); border-radius: 10px; padding: 10px 13px; color: rgb(75, 85, 101); font-weight: 700; cursor: pointer; }
+
+.tab.active { background: rgb(40, 33, 95); color: rgb(255, 255, 255); border-color: rgb(40, 33, 95); }
+
+.panel { display: none; background: rgb(255, 255, 255); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: rgba(32, 40, 74, 0.03) 0px 8px 28px; }
+
+.panel.active { display: block; }
+
+.panelhead { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 20px; }
+
+.panel h3 { margin: 0px; font-size: 19px; }
+
+.panelhead p { margin: 4px 0px; color: var(--muted); font-size: 13px; }
+
+.tag { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--purple); background: rgb(240, 239, 255); padding: 7px 10px; border-radius: 20px; }
+
+form.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+label { font-size: 12px; font-weight: 700; color: rgb(71, 84, 103); display: block; }
+
+input, textarea, select { width: 100%; margin-top: 6px; padding: 12px; border: 1px solid rgb(220, 225, 235); border-radius: 9px; background: rgb(255, 255, 255); color: var(--ink); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 14px; }
+
+textarea { resize: vertical; }
+
+.wide { grid-column: 1 / -1; }
+
+button.submit { background: var(--purple); color: rgb(255, 255, 255); border: 0px; border-radius: 9px; padding: 14px 18px; min-height: 48px; font-size: 15px; font-weight: 800; cursor: pointer; justify-self: start; touch-action: manipulation; position: relative; z-index: 1; }
+#careerMatchButton { display: block; width: 100%; justify-self: stretch; }
+
+.out { margin-top: 18px; white-space: pre-wrap; line-height: 1.65; color: rgb(52, 64, 84); }
+
+.card { border: 1px solid var(--line); background: rgb(252, 252, 255); border-radius: 12px; padding: 15px; margin: 10px 0px; }
+
+.card b { display: block; font-size: 15px; }
+
+.score { color: var(--teal); font-weight: 800; font-size: 12px; }
+
+.chatlog { height: 255px; overflow: auto; background: rgb(250, 250, 255); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 13px; }
+
+.bubble { padding: 11px 13px; border-radius: 13px; margin: 8px 0px; max-width: 85%; white-space: pre-wrap; }
+
+.bot { background: rgb(239, 237, 255); }
+
+.user { background: rgb(229, 247, 242); margin-left: auto; }
+
+.inline { display: flex; gap: 9px; }
+
+.inline input { margin: 0px; }
+
+.inline button { background: var(--purple); color: rgb(255, 255, 255); border: 0px; border-radius: 9px; padding: 0px 18px; font-weight: 800; }
+
+.fine { font-size: 11px; color: rgb(120, 130, 147); margin-top: 14px; }
+
+.footer { display: flex; justify-content: space-between; gap: 15px; color: rgb(123, 132, 147); font-size: 11px; margin-top: 24px; }
+
+@media (max-width: 680px) {
+  main { padding: 18px 13px 35px; }
+  .hero { grid-template-columns: 1fr; padding: 27px 23px; }
+  .art { display: none; }
+  .sectionhead { display: block; }
+  .sectionhead h2 { font-size: 22px; }
+  .panel { padding: 17px; }
+  .panelhead { display: block; }
+  .tag { display: inline-block; margin-top: 8px; }
+  form.grid { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+  .inline input { min-width: 0px; }
+  .footer { display: block; }
+  .footer span { display: block; margin-top: 5px; }
+}
+.details { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
+.detail-grid section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px; }
+.detail-grid h4 { margin:0 0 5px; font-size:13px; }
+.detail-grid p, .detail-grid ul { margin:0; font-size:12px; color:var(--muted); }
+.detail-grid ul { padding-left:18px; }
+.matchtop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.matchscore { font-size:20px; color:var(--teal); font-weight:850; white-space:nowrap; }
+.meter { height:8px; background:#e9edf3; border-radius:99px; overflow:hidden; margin:8px 0; }
+.meter span { display:block; height:100%; background:var(--teal); border-radius:99px; }
+.joblinks { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.joblinks a { display:inline-block; border-radius:8px; background:#f0efff; color:#40358e; padding:8px 10px; text-decoration:none; font-size:12px; font-weight:750; }
+.joblinks a:hover { text-decoration:underline; }
+.rolehint { color:var(--muted); font-size:12px; }
+@media(max-width:680px){.detail-grid{grid-template-columns:1fr}.matchtop{align-items:flex-start}}
+
+/* Smart suggestions and voice assistant */
+.suggestion-box{margin:12px 0 18px;padding:13px 15px;border:1px solid #dcd8ff;background:#f8f7ff;border-radius:12px;color:#40358e;font-size:13px}
+.suggestion-box strong{display:block;margin-bottom:4px}.suggestion-box ul{margin:6px 0 0;padding-left:19px;color:#55527b}
+.field-voice-wrap{display:block;position:relative;margin-top:6px}.field-voice-wrap input,.field-voice-wrap textarea{margin-top:0;padding-right:48px}.field-mic{position:absolute;right:6px;top:7px;border:0;border-radius:7px;background:#efedff;color:#40358e;padding:7px 9px;cursor:pointer;font-size:14px}.field-voice-wrap textarea+.field-mic{top:7px}.voice-launch{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;background:#28215f;color:#fff;padding:14px 18px;font-weight:800;box-shadow:0 8px 28px #20204a33;cursor:pointer}
+.voice-panel{display:none;position:fixed;right:22px;bottom:82px;z-index:21;width:min(340px,calc(100vw - 28px));background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #17203a2b}
+.voice-panel.open{display:block}.voice-panel h3{margin:0 0 5px}.voice-panel p{font-size:12px;color:var(--muted)}
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.voice-actions button,.next-question{border:0;border-radius:9px;padding:10px 12px;background:var(--purple);color:#fff;font-weight:750;cursor:pointer}.voice-actions button.secondary{background:#ecebfa;color:#342d80}.voice-status{font-size:12px;color:var(--muted);min-height:18px}.interview-progress{font-size:12px;font-weight:800;color:var(--purple);margin:8px 0}
+.rubric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.rubric div{background:#f7f8fc;padding:10px;border-radius:9px;font-size:12px}.rubric b{display:block;font-size:16px;color:var(--teal)}
+@media(max-width:680px){.voice-launch{right:12px;bottom:12px}.voice-panel{right:12px;bottom:70px}.rubric{grid-template-columns:1fr 1fr}}
+
+
+.compare-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 18px}
+.compare-options label{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:600}
+.compare-table-wrap{overflow-x:auto;margin-top:14px}
+.compare-table{width:100%;border-collapse:collapse;min-width:680px;background:#fff}
+.compare-table th,.compare-table td{border:1px solid var(--line);padding:12px;text-align:left;vertical-align:top}
+.compare-table th{background:#f0efff;color:#30276f}
+.compare-table td:first-child{font-weight:700;width:155px;background:#fafaff}
+.compare-table ul{margin:0;padding-left:18px}
+.compare-note{border-left:3px solid var(--teal);padding:10px 13px;background:#f0fbf8;border-radius:8px;margin-top:14px}
+</style></head><body>
+
+<header><div class="brand"><span class="logo">✦</span><div>CareerGuide AI<span class="sub">Your personal career companion</span></div></div><span class="pill" id="mode">ENHANCED DEMO · OFFLINE</span></header>
+<main><section class="hero"><div><div class="eyebrow">CAREER CLARITY, ONE STEP AT A TIME</div><h1>Build a career that<br><em>fits your strengths.</em></h1><p>Explore career paths, review your resume, build skills and practise interviews with your personal career guide.</p><a class="primary" href="#workspace">Explore your options ↓</a></div><div class="art"><div class="artbox"><small>YOUR NEXT CHAPTER</small><strong>Discover<br>what’s possible.</strong><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div></div></section>
+<section class="section" id="workspace"><div class="sectionhead"><div><div class="eyebrow" style="color:#7668d9">YOUR CAREER TOOLKIT</div><h2>What would you like to work on?</h2></div><span class="muted">Choose a tool to get started.</span></div>
+<nav class="tabs"><button class="tab active" data-tab="chat">✦ Career chat</button><button class="tab" data-tab="career">◎ Career match</button><button class="tab" data-tab="compare">⇄ Compare careers</button><button class="tab" data-tab="resume">▤ Resume review</button><button class="tab" data-tab="roadmap">↗ Learning plan</button><button class="tab" data-tab="interview">◉ Mock interview</button><button class="tab" data-tab="jobs">⌕ Job search</button><button class="tab" data-tab="profile">▧ Profile</button><button class="tab" data-tab="salary">₹ Salary guide</button></nav>
+<div class="panel active" id="panel-chat"><div class="panelhead"><div><h3>Ask CareerGuide</h3><p>Explore study choices, career options and next steps.</p></div><span class="tag">CAREER COUNSELOR</span></div><div class="chatlog" id="chatlog"><div class="bubble bot">Hello! Tell me what subjects, activities or skills you enjoy, and what you’re curious about. We can explore options together.</div></div><form class="inline" id="chatForm"><input id="chatInput" placeholder="Ask a career question…" required=""><button>Send</button></form></div>
+<div class="panel" id="panel-career"><div class="panelhead"><div><h3>Find your career matches</h3><p>Enter your profile to see suggested roles, why they may fit, and links to detailed job information.</p></div><span class="tag">CAREER MATCH</span></div>
+<form class="grid" id="careerForm">
+<label>Education level<input name="education" placeholder="e.g. B.Tech 2nd year / Graduate" required></label>
+<label>Study area / qualification<input name="study" placeholder="e.g. Computer Science, Commerce, Biology"></label>
+<label>Skills you have or are learning<input name="skills" placeholder="e.g. Python, Excel, communication"></label>
+<label>Favourite subjects<input name="subjects" placeholder="e.g. Maths, biology, economics"></label>
+<label class="wide">Interests and activities<textarea name="interests" rows="3" placeholder="e.g. solving problems, designing, helping people, analysing data"></textarea></label>
+<label>Preferred work style<select name="workstyle"><option value="">No preference</option><option>Working with technology and data</option><option>Creative and design work</option><option>Working with people</option><option>Research and problem solving</option><option>Business and leadership</option></select></label>
+<label>Preferred country / location<input name="location" value="India" placeholder="e.g. India"></label>
+<button type="button" class="submit" id="careerMatchButton">Find my career matches</button>
+</form>
+<div class="out" id="careerOut" aria-live="polite"></div>
+<p class="fine">Match scores are indicative rule-based suggestions based on the words you enter. They are not a validated aptitude test or a guarantee of job suitability. Use the job-information links to verify requirements.</p></div>
+<div class="panel" id="panel-resume"><div class="panelhead"><div><h3>Resume review</h3><p>Upload a PDF or text resume, or paste your resume below.</p></div><span class="tag">RESUME ANALYZER</span></div><form class="grid" id="resumeForm"><label class="wide">Upload resume (PDF or TXT)<input type="file" id="resumeFile" accept=".pdf,.txt,application/pdf,text/plain"></label><p class="wide fine" id="resumeFileStatus" aria-live="polite">PDF reading requires an internet connection to load the PDF reader. TXT files work offline.</p><label class="wide">Or paste resume text<textarea name="resume" rows="6" placeholder="Name | Summary | Education | Skills | Projects | Experience"></textarea></label><label class="wide">Target role / job description (optional)<textarea name="job" rows="3" placeholder="Paste the role requirements…"></textarea></label><button type="submit" class="submit" id="analyzeResumeButton">Analyze resume</button></form><div class="out" id="resumeOut" aria-live="polite"></div><p class="fine">This offline demo checks resume structure and keywords locally. It does not send your resume to an AI service. Avoid uploading sensitive personal information.</p></div>
+<div class="panel" id="panel-roadmap"><div class="panelhead"><div><h3>Your learning roadmap</h3><p>Turn a career goal into manageable weekly steps.</p></div></div><form class="grid" id="roadmapForm"><label>Target role<input name="role" placeholder="e.g. Data Analyst" required=""></label><label>Current level<select name="level"><option>Beginner</option><option>Some experience</option><option>Intermediate</option></select></label><label>Hours available per week<input name="hours" value="10" type="number" min="1" max="40"></label><label>Study days per week<input name="days" value="5" type="number" min="1" max="7"></label><label>Current skills (comma separated)<input name="currentSkills" placeholder="e.g. Python basics, SQL, Git"></label><label>Goal timeline<select name="timeline"><option value="12">12 weeks (focused)</option><option value="24" selected>24 weeks (balanced)</option><option value="36">36 weeks (steady)</option></select></label><button class="submit">Create detailed roadmap</button></form><div class="out" id="roadmapOut"></div></div>
+<div class="panel" id="panel-interview"><div class="panelhead"><div><h3>Mock interview practice</h3><p>Practise five questions sequentially, receive rubric-based feedback, and dictate answers with the voice assistant.</p></div></div><form class="grid" id="interviewForm"><label>Target role<input name="role" placeholder="e.g. Junior Python Developer" required=""></label><label>Interview type<select name="kind"><option>HR</option><option>Behavioral</option><option>Technical</option></select></label><button type="button" class="submit" id="questionBtn">Give me a question</button><label class="wide">Your answer<textarea name="answer" rows="4" placeholder="Write your practice answer here…"></textarea></label><button class="submit">Review my answer</button></form><div class="interview-progress" id="interviewProgress">Question 0 of 5 · Start a practice session</div><button type="button" class="next-question" id="nextQuestionBtn">Next question →</button><div class="out" id="interviewOut" aria-live="polite"></div></div>
+<div class="panel" id="panel-jobs"><div class="panelhead"><div><h3>Job search helper</h3><p>Prepare targeted searches on public job boards.</p></div></div><form class="grid" id="jobsForm"><label>Target role<input name="role" placeholder="e.g. Graduate trainee"></label><label>Location<input name="location" value="India"></label><label class="wide">Your skills<input name="skills" placeholder="Skills and tools you know"></label><button class="submit">Create job search links</button></form><div class="out" id="jobsOut"></div></div>
+<div class="panel" id="panel-profile"><div class="panelhead"><div><h3>Professional profile optimizer</h3><p>Build a clear headline and About-section draft from facts you provide.</p></div></div><form class="grid" id="profileForm"><label>Target role<input name="target" placeholder="e.g. UI/UX Designer"></label><label class="wide">Current profile / real skills<textarea name="profile" rows="5" placeholder="Paste your current About section or short bio…"></textarea></label><button class="submit">Improve my profile</button></form><div class="out" id="profileOut"></div></div>
+<div class="panel" id="panel-salary"><div class="panelhead"><div><h3>Salary research guide</h3><p>Use current sources; this demo does not invent salary figures.</p></div></div><form class="grid" id="salaryForm"><label>Target role<input name="role" placeholder="e.g. Data Analyst"></label><label>Location<input name="location" value="India"></label><label>Experience level<select name="level"><option>Entry level</option><option>1–3 years</option><option>3–5 years</option><option>Experienced</option></select></label><button class="submit">Find salary research sources</button></form><div class="out" id="salaryOut"></div></div>
+<div class="panel" id="panel-compare">
+<div class="panelhead"><div><h3>Compare career options</h3><p>Compare day-to-day work, skills, entry paths and trade-offs before choosing a direction.</p></div><span class="tag">CAREER DECISION TOOL</span></div>
+<div class="card"><strong>Choose careers to compare</strong><p class="fine">Select two to four options. The comparison is a general guide for India; actual duties and requirements vary by company and industry.</p>
+<div class="compare-options" id="compareOptions">
+<label><input type="checkbox" value="AI Engineer" checked> AI Engineer</label>
+<label><input type="checkbox" value="Machine Learning Engineer" checked> Machine Learning Engineer</label>
+<label><input type="checkbox" value="Data Scientist"> Data Scientist</label>
+<label><input type="checkbox" value="Data Analyst"> Data Analyst</label>
+<label><input type="checkbox" value="Software Engineer"> Software Engineer</label>
+<label><input type="checkbox" value="Data Engineer"> Data Engineer</label>
+<label><input type="checkbox" value="Cybersecurity Engineer"> Cybersecurity Engineer</label>
+<label><input type="checkbox" value="Cloud / DevOps Engineer"> Cloud / DevOps Engineer</label>
+</div><button type="button" class="submit" id="compareCareersBtn">Compare selected careers</button></div>
+<div class="out" id="compareOut" aria-live="polite"><p class="fine">Select careers and compare them to see the differences.</p></div>
+<div class="card"><h4>How to make the decision</h4><ol><li>Choose work you would enjoy doing repeatedly, not only a job title that sounds impressive.</li><li>Check the entry-level job descriptions in your target location.</li><li>Try a small project in your top two paths before committing.</li><li>Compare the actual skills you enjoy practising with the skills employers request.</li></ol><p class="fine">There is no universally best career. Salary, hiring demand and difficulty change by location, company, experience and market cycle. This tool does not predict outcomes or assign unsupported salary figures.</p></div>
+</div>
+<div class="footer"><b>CareerGuide AI</b><span>Demo version: recommendations are illustrative. Verify courses, jobs and salary information independently.</span></div></section></main>
+
+<script>
+(function(){
+  // Tab navigation
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+      tab.classList.add('active');
+      var panel=document.getElementById('panel-'+tab.dataset.tab);
+      if(panel) panel.classList.add('active');
+    });
+  });
+
+  // Resume review: supports TXT locally and PDF through PDF.js.
+  const resumeForm = document.getElementById('resumeForm');
+  const resumeFile = document.getElementById('resumeFile');
+  const resumeOut = document.getElementById('resumeOut');
+  const resumeFileStatus = document.getElementById('resumeFileStatus');
+  let extractedResumeText = '';
+
+  function loadPdfJs(){
+    return new Promise((resolve,reject)=>{
+      if(window.pdfjsLib){resolve(window.pdfjsLib);return;}
+      const sources=[
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+      ];
+      let index=0;
+      function tryNext(){
+        if(index>=sources.length){reject(new Error('PDF reader could not load. Check your internet connection, or paste the resume text into the box below.'));return;}
+        const script=document.createElement('script');
+        script.src=sources[index++];
+        script.onload=()=>{
+          if(!window.pdfjsLib){script.remove();tryNext();return;}
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc=script.src.replace('pdf.min.js','pdf.worker.min.js');
+          resolve(window.pdfjsLib);
+        };
+        script.onerror=()=>{script.remove();tryNext();};
+        document.head.appendChild(script);
+      }
+      tryNext();
+    });
+  }
+
+  async function extractPdfText(file){
+    const pdfjs=await loadPdfJs();
+    const bytes= new Uint8Array(await file.arrayBuffer());
+    const pdf=await pdfjs.getDocument({data:bytes}).promise;
+    let pages=[];
+    for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+      const page=await pdf.getPage(pageNo);
+      const content=await page.getTextContent();
+      pages.push(content.items.map(item=>item.str).join(' '));
+    }
+    return pages.join('\n');
+  }
+
+  if(resumeFile){
+    resumeFile.addEventListener('change',async function(){
+      extractedResumeText='';
+      const file=resumeFile.files && resumeFile.files[0];
+      if(!file){resumeFileStatus.textContent='No file selected.';return;}
+      resumeFileStatus.textContent='Reading '+file.name+'…';
+      const analyzeButton=document.getElementById('analyzeResumeButton');
+      if(analyzeButton){analyzeButton.disabled=true;analyzeButton.textContent='Reading resume…';}
+      try{
+        if(file.name.toLowerCase().endsWith('.txt')) extractedResumeText=await file.text();
+        else if(file.name.toLowerCase().endsWith('.pdf') || file.type==='application/pdf') extractedResumeText=await extractPdfText(file);
+        else throw new Error('Please choose a PDF or TXT file.');
+        if(!extractedResumeText.trim()) throw new Error('No selectable text was found. This may be a scanned/image-only PDF. Please use a text-based PDF or paste the resume text.');
+        resumeFileStatus.textContent='Ready: '+file.name+' ('+extractedResumeText.trim().length+' characters extracted).';
+      }catch(err){
+        extractedResumeText='';
+        resumeFileStatus.textContent=err.message;
+      }finally{
+        if(analyzeButton){analyzeButton.disabled=false;analyzeButton.textContent='Analyze resume';}
+      }
+    });
+  }
+
+  function analyzeResumeText(text, target){
+    const lower=text.toLowerCase();
+    const sections=[['Contact details',/(email|@|phone|mobile|linkedin|github)/i],['Professional summary',/(summary|objective|profile)/i],['Education',/(education|bachelor|b\.tech|b\.e\.|degree|college|university|cgpa|gpa)/i],['Technical skills',/(skills|python|java|javascript|html|css|sql|excel|react|c\+\+)/i],['Projects',/(projects|developed|built|implemented)/i],['Experience',/(experience|internship|work history|employment)/i],['Certifications',/(certification|certified|course|certificate)/i]];
+    const found=sections.filter(x=>x[1].test(text)).map(x=>x[0]);
+    const skills=['Python','Java','JavaScript','C++','HTML','CSS','SQL','Excel','React','Git','Machine Learning','Communication','Problem-solving','Data Analysis','Power BI','Figma'];
+    const detected=skills.filter(skill=>lower.includes(skill.toLowerCase()));
+    const targetWords=(target||'').toLowerCase().split(/[^a-z0-9+#]+/).filter(w=>w.length>2);
+    const matched=targetWords.filter(w=>lower.includes(w));
+    const missing=targetWords.filter(w=>!lower.includes(w)).slice(0,12);
+    const score=Math.min(100,Math.round((found.length/sections.length)*65 + Math.min(detected.length,7)*5));
+    const tips=[];
+    const email=/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text);
+    const phone=/(?:\+?91[-\s]?)?[6-9]\d{9}\b/.test(text);
+    const links=/(linkedin\.com|github\.com|portfolio|https?:\/\/)/i.test(text);
+    const quantified=/(\b\d+(?:\.\d+)?%|\b\d+\s*(users|records|datasets|hours|weeks|months|projects|features|requests)\b)/i.test(text);
+    const actionBullets=(text.match(/^\s*(?:[-•*]|\d+[.)])\s+.*\b(built|created|developed|implemented|designed|analysed|analyzed|automated|tested|improved|led|deployed)\b/gim)||[]).length;
+    if(!email) tips.push('Add a professional email address in the contact header.');
+    if(!phone) tips.push('Add a reachable phone number with country code if applying internationally.');
+    if(!links) tips.push('Add relevant LinkedIn, GitHub or portfolio links; verify that each link opens.');
+    if(!/summary|objective|profile/i.test(text)) tips.push('Add a 2–3 line role-specific summary: current status, strongest relevant skills and evidence from a project.');
+    if(!/education|bachelor|b\.tech|degree|college|university/i.test(text)) tips.push('Add degree, institution, expected graduation date and CGPA only if useful and accurate.');
+    if(!/skills/i.test(text)) tips.push('Add a clearly labelled Skills section grouped by languages, frameworks, tools and domain skills.');
+    if(!/projects/i.test(text)) tips.push('Add 1–3 relevant projects. For each: problem, your contribution, tools, validation and a working link.');
+    if(!/experience|internship|work history/i.test(text)) tips.push('If you are a fresher, label this section Projects / Experience and include academic, open-source or volunteer work.');
+    if(!quantified) tips.push('Where evidence exists, quantify scope (e.g. dataset size, test cases, latency or users). Never invent numbers.');
+    if(actionBullets<2) tips.push('Rewrite project/experience bullets with action + method/tool + verifiable outcome. Avoid unsupported claims such as “expert”.');
+    if(target && missing.length) tips.push('Target description terms not detected: '+missing.join(', ')+'. Add only those you genuinely know, and prove them in a project or experience bullet.');
+    const issues=[];
+    if(text.length<350)issues.push('Resume text is short; important evidence may be missing.');
+    if((text.match(/\b(very passionate|hard working|team player|quick learner)\b/gi)||[]).length>1)issues.push('Replace generic traits with evidence and examples.');
+    if(/lorem ipsum|your name|company name|insert here|\[.*?\]/i.test(text))issues.push('Possible template placeholders remain; replace or remove them before applying.');
+    return {score,found,detected,matched,missing,tips,issues,email,phone,links,quantified,actionBullets};
+  }
+
+  if(resumeForm){
+    resumeForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      const pasted=resumeForm.querySelector('[name="resume"]').value.trim();
+      const text=pasted || extractedResumeText;
+      const target=resumeForm.querySelector('[name="job"]').value.trim();
+      if(!text){resumeOut.innerHTML='<p><strong>Please upload a PDF/TXT resume or paste resume text before analyzing.</strong></p>';return;}
+      const r=analyzeResumeText(text,target);
+      const list=arr=>arr.length?arr.map(x=>'<li>'+safe(x)+'</li>').join(''):'<li>None detected</li>';
+      resumeOut.innerHTML='<h3>Resume analysis results</h3><article class="card"><div class="matchtop"><b>Resume structure score</b><span class="matchscore">'+r.score+'/100</span></div><div class="meter"><span style="width:'+r.score+'%"></span></div><p class="rolehint">Indicative checklist score based on detected sections and skills, not an employer or ATS score.</p></article><div class="detail-grid"><section><h4>Contact and evidence checks</h4><ul><li>Email: '+(r.email?'Detected':'Not detected')+'</li><li>Phone: '+(r.phone?'Detected':'Not detected')+'</li><li>Professional links: '+(r.links?'Detected':'Not detected')+'</li><li>Quantified evidence: '+(r.quantified?'Detected':'Not detected')+'</li><li>Action-led bullets: '+r.actionBullets+'</li></ul></section><section><h4>Sections detected</h4><ul>'+list(r.found)+'</ul></section><section><h4>Skills detected</h4><ul>'+list(r.detected)+'</ul></section></div>'+(target?'<article class="card"><h4>Target-role keyword check</h4><p><strong>Found in resume:</strong> '+(r.matched.length?safe(r.matched.join(', ')):'No matching terms detected')+'</p><p><strong>Not found:</strong> '+(r.missing.length?safe(r.missing.join(', ')):'No missing target keywords detected')+'</p></article>':'')+'<article class="card"><h4>Strengths detected</h4><ul>'+list(r.found.concat(r.detected.length?['Relevant skills: '+r.detected.join(', ')]:[]))+'</ul></article><article class="card"><h4>Potential issues to verify</h4><ul>'+list(r.issues)+'</ul></article><article class="card"><h4>Suggestions to improve</h4><ul>'+list(r.tips)+'</ul></article>';
+      resumeOut.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  }
+
+  const careers = [
+    {name:'Software Developer', keys:['python','java','javascript','programming','coding','computer science','software','problem solving','maths'], interests:['build','technology','solve','apps','computer'], skills:['programming','coding','python','java','javascript','html','css','sql'], desc:'Designs, builds, tests and maintains software applications and systems.', tasks:'Write and review code, fix bugs, test features and collaborate with product or engineering teams.', quals:'Computer science or related degree is common, but a strong portfolio and practical skills can also provide entry routes.', skillsList:['Programming fundamentals','Data structures','Git and debugging','Testing and communication'], growth:'Junior Developer → Software Developer → Senior Developer → Tech Lead / Engineering Manager', onet:'https://www.onetonline.org/search/?q=Software+Developer', ncs:'https://www.ncs.gov.in/'},
+    {name:'Data Analyst', keys:['excel','sql','statistics','maths','economics','data','analytics','power bi','tableau','python'], interests:['analyse','patterns','numbers','research','insight'], skills:['excel','sql','statistics','python','power bi','tableau'], desc:'Turns data into useful insights that help organisations make decisions.', tasks:'Clean datasets, build reports and dashboards, analyse trends and explain findings.', quals:'Degrees in statistics, mathematics, computer science, economics or business can be relevant.', skillsList:['Excel or spreadsheets','SQL','Statistics','Data visualisation','Clear communication'], growth:'Junior Analyst → Data Analyst → Senior Analyst → Analytics Lead / Data Scientist', onet:'https://www.onetonline.org/search/?q=Data+Analyst', ncs:'https://www.ncs.gov.in/'},
+    {name:'AI / Machine Learning Engineer', keys:['artificial intelligence','machine learning','ai','python','maths','statistics','deep learning','data science'], interests:['technology','research','automation','models','problem solving'], skills:['python','machine learning','statistics','maths','data science','programming'], desc:'Develops software systems that use data and machine-learning methods to make predictions or automate tasks.', tasks:'Prepare data, train and evaluate models, integrate models into applications and monitor performance.', quals:'Computer science, AI, data science, mathematics or engineering study is useful; practical projects matter.', skillsList:['Python','Linear algebra and statistics','Machine learning concepts','Data preparation','Model evaluation'], growth:'Software / Data Role → ML Engineer → Senior ML Engineer → AI Lead / Research Engineer', onet:'https://www.onetonline.org/search/?q=Machine+Learning+Engineer', ncs:'https://www.ncs.gov.in/'},
+    {name:'UI/UX Designer', keys:['design','figma','ui','ux','creative','art','visual','prototyping','psychology'], interests:['design','creative','visual','users','drawing','experience'], skills:['figma','design','wireframing','prototyping','communication'], desc:'Designs digital products that are useful, accessible and easy to navigate.', tasks:'Research user needs, create wireframes and prototypes, test designs and work with developers.', quals:'Design, interaction design, human-computer interaction or a portfolio-led route can be relevant.', skillsList:['User research','Wireframing','Prototyping','Figma or similar tools','Visual communication'], growth:'Junior Designer → UI/UX Designer → Senior Designer → Design Lead / Product Designer', onet:'https://www.onetonline.org/search/?q=Web+and+Digital+Interface+Designers', ncs:'https://www.ncs.gov.in/'},
+    {name:'Cybersecurity Analyst', keys:['cybersecurity','security','network','linux','ethical hacking','risk','computer science'], interests:['protect','investigate','security','technology','puzzles'], skills:['networking','linux','security','python','problem solving'], desc:'Helps protect computer systems, networks and information from security threats.', tasks:'Monitor alerts, investigate incidents, assess vulnerabilities and support security controls.', quals:'IT, computer science, networking or cybersecurity education and hands-on labs can help.', skillsList:['Networking fundamentals','Linux and operating systems','Security concepts','Scripting','Careful documentation'], growth:'IT Support / Junior Analyst → Security Analyst → Senior Analyst → Security Engineer / SOC Lead', onet:'https://www.onetonline.org/search/?q=Information+Security+Analyst', ncs:'https://www.ncs.gov.in/'},
+    {name:'Digital Marketing Specialist', keys:['marketing','social media','content','communication','business','seo','writing'], interests:['people','storytelling','creative','business','social media'], skills:['writing','communication','seo','analytics','content'], desc:'Plans and measures online campaigns to help organisations reach and engage customers.', tasks:'Create content, manage campaigns, research audiences and track performance metrics.', quals:'Marketing, business, communications or a portfolio of campaign work can be useful.', skillsList:['Content writing','SEO basics','Social media','Analytics','Communication'], growth:'Marketing Assistant → Specialist → Campaign Manager → Marketing Lead', onet:'https://www.onetonline.org/search/?q=Marketing+Specialist', ncs:'https://www.ncs.gov.in/'},
+    {name:'Teacher / Educator', keys:['teaching','education','biology','maths','science','english','helping','communication'], interests:['teach','explain','help','mentor','people'], skills:['communication','presentation','subject knowledge','patience'], desc:'Helps learners build knowledge and skills through lessons, guidance and assessment.', tasks:'Plan lessons, explain concepts, assess learning and support students.', quals:'Relevant subject qualifications and teacher training or certification depend on the country and education level.', skillsList:['Subject expertise','Communication','Lesson planning','Classroom facilitation','Patience'], growth:'Educator → Senior Teacher → Academic Coordinator → School Leadership / Specialist Educator', onet:'https://www.onetonline.org/search/?q=Secondary+School+Teachers', ncs:'https://www.ncs.gov.in/'},
+    {name:'Business Analyst', keys:['business','commerce','economics','excel','process','communication','analysis','management'], interests:['business','planning','people','organising','problem solving'], skills:['excel','communication','analysis','documentation','sql'], desc:'Connects business needs with practical improvements, processes or technology solutions.', tasks:'Gather requirements, map processes, analyse information and communicate recommendations.', quals:'Business, commerce, economics, engineering or information systems backgrounds can be relevant.', skillsList:['Analytical thinking','Requirements gathering','Excel / SQL','Documentation','Stakeholder communication'], growth:'Junior Business Analyst → Business Analyst → Senior BA → Product Owner / Consultant', onet:'https://www.onetonline.org/search/?q=Management+Analyst', ncs:'https://www.ncs.gov.in/'}
+  ];
+
+  function words(s){return (s||'').toLowerCase().replace(/[^a-z0-9+#. ]/g,' ').split(/\s+/).filter(Boolean);}
+  function scoreCareer(c, profile){
+    const text=profile.toLowerCase();
+    let score=30, matched=[];
+    c.keys.forEach(k=>{if(text.includes(k.toLowerCase())){score+=7;matched.push(k);}});
+    c.skills.forEach(k=>{if(text.includes(k.toLowerCase())){score+=5;if(!matched.includes(k))matched.push(k);}});
+    c.interests.forEach(k=>{if(text.includes(k.toLowerCase())){score+=4;if(!matched.includes(k))matched.push(k);}});
+    if(profile.toLowerCase().includes('beginner')) score-=0;
+    return {score:Math.min(97,Math.max(35,score)), matched:matched.slice(0,5)};
+  }
+  function safe(s){return String(s||'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+  function careerCard(c, result, i){
+    const matched=result.matched.length ? result.matched.join(', ') : 'Explore this field to see whether its work interests you';
+    return `<article class="card">
+      <div class="matchtop"><div><b>${i+1}. ${safe(c.name)}</b><div class="rolehint">${safe(c.desc)}</div></div><div class="matchscore">${result.score}% match</div></div>
+      <div class="meter"><span style="width:${result.score}%"></span></div>
+      <div class="rolehint"><strong>Profile overlap:</strong> ${safe(matched)}</div>
+      <details class="details"><summary><strong>View complete job-role information</strong></summary>
+        <div class="detail-grid">
+          <section><h4>What this role does</h4><p>${safe(c.desc)} ${safe(c.tasks)}</p></section>
+          <section><h4>Education / qualifications</h4><p>${safe(c.quals)}</p></section>
+          <section><h4>Important skills</h4><ul>${c.skillsList.map(x=>`<li>${safe(x)}</li>`).join('')}</ul></section>
+          <section><h4>Possible career growth</h4><p>${safe(c.growth)}</p></section>
+        </div>
+        <div class="joblinks">
+          <a href="${c.onet}" target="_blank" rel="noopener">Detailed occupation information ↗</a>
+          <a href="${c.ncs}" target="_blank" rel="noopener">India National Career Service ↗</a>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+' jobs '+(document.querySelector('#careerForm [name=location]').value||'India'))}" target="_blank" rel="noopener">Search current job openings ↗</a>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(c.name+' courses certifications learning roadmap')}" target="_blank" rel="noopener">Find courses and certifications ↗</a>
+        </div>
+      </details>
+    </article>`;
+  }
+  const form=document.getElementById('careerForm');
+  const matchButton=document.getElementById('careerMatchButton');
+  function runCareerMatches(){
+    if(!form) return;
+    const data=new FormData(form);
+    const education=(data.get('education')||'').trim();
+    const profile=['education','study','skills','subjects','interests','workstyle'].map(k=>data.get(k)||'').join(' ').trim();
+    const out=document.getElementById('careerOut');
+    if(!education){
+      out.innerHTML='<p role="alert"><strong>Please enter your education level first.</strong> For example: B.Tech 2nd year, Intermediate, Diploma or Graduate.</p>';
+      const educationInput=form.querySelector('[name="education"]');
+      if(educationInput){educationInput.focus();educationInput.scrollIntoView({behavior:'smooth',block:'center'});}
+      return;
+    }
+    if(!profile){out.textContent='Please add some education, skills or interests to get suggestions.';return;}
+    const ranked=careers.map(c=>({career:c,...scoreCareer(c,profile)})).sort((a,b)=>b.score-a.score).slice(0,5);
+    out.innerHTML='<h3>Your top career matches</h3><p class="rolehint">These are exploratory suggestions based on the information entered. Open each result to see role details and trusted starting points.</p>'+ranked.map((r,i)=>careerCard(r.career,r,i)).join('')+'<p class="fine">Scores show keyword overlap in this offline demo. They do not measure aptitude, guarantee employment, or replace guidance from a qualified career counsellor. Job requirements and salary vary by location and employer.</p>';
+    out.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  if(matchButton) matchButton.addEventListener('click',function(e){e.preventDefault();runCareerMatches();});
+  if(form) form.addEventListener('submit',function(e){e.preventDefault();runCareerMatches();});
+
+  // Other toolkit sections: local, working demo interactions.
+  function bindForm(id, handler){const el=document.getElementById(id);if(el)el.addEventListener('submit',function(e){e.preventDefault();handler(new FormData(el),el);});}
+  function show(id, html){const el=document.getElementById(id);if(el){el.innerHTML=html;el.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+  bindForm('roadmapForm',(d)=>{
+    const rawRole=String(d.get('role')||'your target role').trim();
+    const role=safe(rawRole), level=safe(d.get('level')||'Beginner');
+    const hours=Math.max(1,Math.min(40,Number(d.get('hours')||10)));
+    const days=Math.max(1,Math.min(7,Number(d.get('days')||5)));
+    const weeks=Math.max(12,Math.min(36,Number(d.get('timeline')||24)));
+    const current=String(d.get('currentSkills')||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const r=rawRole.toLowerCase();
+    let phases;
+    if(/ai|machine learning|ml engineer|data scientist/.test(r)) phases=[
+      ['Programming foundations',['Python syntax, functions, OOP, exceptions','Data structures, algorithms and complexity basics','Git, GitHub, virtual environments and debugging']],
+      ['Math and data foundations',['NumPy arrays and vectorisation','Pandas cleaning, joins, missing values and EDA','Statistics, probability, distributions and hypothesis testing','Linear algebra: vectors, matrices, dot products; calculus and gradients']],
+      ['Machine learning core',['Train/test split, leakage and cross-validation','Regression, classification and clustering','Decision trees, random forests and gradient boosting','Metrics: MAE, RMSE, precision, recall, F1, ROC-AUC; class imbalance','Feature engineering, pipelines, tuning and error analysis']],
+      ['Deep learning and GenAI',['Neural networks, backpropagation and regularisation','PyTorch or TensorFlow fundamentals','Embeddings, tokenisation, transformers and attention','Prompt design, structured output, RAG, vector search and evaluation','LLM safety, hallucination checks, privacy and cost/latency']],
+      ['Build and deploy',['Build an end-to-end ML project with reproducible data split','Serve a model with FastAPI and validate inputs','Docker basics, logging, tests and simple monitoring','Create a README, demo, architecture diagram and portfolio']],
+      ['Interview and applications',['SQL, Python and DSA practice','Explain model choices, metrics, failure cases and trade-offs','Mock interviews, resume tailoring and targeted applications']]
+    ];
+    else if(/software|developer|full.?stack|frontend|backend/.test(r)) phases=[
+      ['Programming and CS basics',['One primary language: Python, Java or JavaScript','Variables, functions, OOP, errors and debugging','Arrays, strings, hash maps, stacks, queues and Big-O','Git, GitHub, command line and clean code']],
+      ['Web and API foundations',['HTML semantics, CSS layout and responsive design','JavaScript, DOM, async/await and fetch','HTTP, REST, JSON, status codes and API design','React components, state, props and forms']],
+      ['Backend and data',['Node/Express or Python/FastAPI fundamentals','SQL, schema design, joins, indexes and transactions','Authentication concepts, validation and secure secrets','Unit tests, integration tests and error handling']],
+      ['Build a complete project',['Plan user stories and database schema','Build frontend screens and backend endpoints','Connect database, validate and handle loading/errors','Deploy, document, test and fix bugs']],
+      ['Engineering readiness',['DSA practice and problem-solving patterns','Debugging, code review and basic system design','Resume, GitHub portfolio and interview practice']]
+    ];
+    else if(/cyber|security/.test(r)) phases=[
+      ['IT foundations',['Networking: TCP/IP, DNS, HTTP, ports and subnetting','Linux command line, permissions, processes and logs','Windows fundamentals and identity/access concepts']],
+      ['Security foundations',['CIA triad, threat modelling and risk','Authentication, authorisation, MFA and cryptography basics','Web vulnerabilities and OWASP Top 10 concepts','Security policies, incident response and ethical/legal boundaries']],
+      ['Hands-on defensive skills',['Wireshark packet analysis in legal lab traffic','SIEM/log analysis and alert triage','Vulnerability scanning in an authorised lab','Python/Bash scripting and clear incident notes']],
+      ['Portfolio and readiness',['Document two lab investigations and remediation steps','Practise networking/security interview questions','Build a role-focused resume and apply to eligible internships']]
+    ];
+    else phases=[
+      ['Role and domain foundations',['Read 10 current job descriptions and list recurring requirements','Learn core terminology, principles and workflows for the role','Identify prerequisite mathematics, tools and domain knowledge']],
+      ['Core technical skills',['Choose one primary tool/platform used in the role','Complete guided exercises and document what each result means','Practise problem-solving with realistic role-related tasks']],
+      ['Applied practice',['Complete a small project or case study based on a real problem','Validate results, explain assumptions and record limitations','Ask for feedback and revise the work']],
+      ['Portfolio and career readiness',['Publish a clear portfolio with evidence and documentation','Prepare a role-specific resume and professional profile','Practise technical and behavioural interviews; apply selectively']]
+    ];
+    const totalHours=hours*weeks;
+    const phaseCards=phases.map((phase,i)=>{
+      const begin=Math.floor(i*weeks/phases.length)+1, finish=Math.floor((i+1)*weeks/phases.length);
+      return '<article class="card"><b>Weeks '+begin+'–'+finish+': '+safe(phase[0])+'</b><ul>'+phase[1].map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul><p class="rolehint">Deliverable: '+(i===phases.length-1?'portfolio evidence and interview/application tracker':'notes, exercises and one demonstrable checkpoint')+'.</p></article>';
+    }).join('');
+    const dailyHours=hours/days;
+    const blocks=[['Concept learning',Math.max(20,Math.round(dailyHours*60*.30)),'Learn one concept; take concise notes.'],['Guided practice',Math.max(20,Math.round(dailyHours*60*.35)),'Code or solve exercises without copying the solution.'],['Build / apply',Math.max(15,Math.round(dailyHours*60*.25)),'Add one small feature, experiment or case-study task.'],['Recall and log',Math.max(10,Math.round(dailyHours*60*.10)),'Recall from memory, note blockers and plan the next session.']];
+    const schedule='<div class="detail-grid">'+blocks.map(b=>'<section><h4>'+b[0]+' · '+b[1]+' min</h4><p>'+b[2]+'</p></section>').join('')+'</div>';
+    const skillsHtml=current.length?'<p><b>Starting skills recorded:</b> '+current.map(safe).join(', ')+'. Treat these as self-reported; test each with a small task before marking it mastered.</p>':'<p><b>Starting skills:</b> none entered. Begin with foundations and adjust after a diagnostic task.</p>';
+    show('roadmapOut','<h3>Detailed '+weeks+'-week roadmap: '+role+'</h3><p class="rolehint">Level: '+level+' · '+hours+' hours/week · '+days+' days/week · approximately '+Math.round(dailyHours*60)+' minutes per study day · '+totalHours+' total hours.</p>'+skillsHtml+'<article class="card"><b>Repeatable study session (time-block plan)</b>'+schedule+'</article><h3>Skill-by-skill learning phases</h3>'+phaseCards+'<article class="card"><b>Weekly operating routine</b><ul><li>At the start of the week: choose one measurable output.</li><li>After each session: commit code or write a short learning log.</li><li>At week end: complete a no-notes recall quiz or practical task.</li><li>Every 4 weeks: review progress, remove weak topics and update the plan.</li><li>Protect one rest day; consistency is more useful than an unrealistic daily marathon.</li></ul></article><p class="fine">This is a structured template, not a guarantee or a live labour-market analysis. Verify current job descriptions and prerequisites. If you have fewer hours, extend the timeline rather than skipping foundations.</p>');
+  });
+  // Structured mock interview: one question at a time, with a transparent rubric.
+  const interviewBank={
+    HR:['Tell me about yourself and the skills you are building for this role.','Why do you want to work in this role, and what do you understand about it?','What is one strength you can demonstrate with a real example?','Describe a weakness you are actively improving.','Why should a team choose you for an internship or entry-level opportunity?'],
+    Behavioral:['Tell me about a time you worked with others to complete a task.','Describe a challenge or setback and how you responded.','Tell me about a time you learned a new skill under time pressure.','Describe a disagreement in a team and how you handled it.','Tell me about a mistake you made and what you changed afterwards.'],
+    Technical:['Explain one project you built: the problem, your approach, and your contribution.','Choose a technical concept related to this role and explain it simply.','How would you debug a program or system that produces an unexpected result?','What trade-offs would you consider when choosing a tool or model for a task?','How would you test whether your solution is correct and reliable?']
+  };
+  let interviewSet=[], interviewIndex=-1, currentInterviewQuestion='';
+  const interviewForm=document.getElementById('interviewForm');
+  function renderInterviewQuestion(){
+    if(!interviewForm)return;
+    const role=interviewForm.elements.role.value.trim()||'your target role';
+    const kind=interviewForm.elements.kind.value;
+    if(!interviewSet.length || interviewSet.kind!==kind){interviewSet=(interviewBank[kind]||interviewBank.HR).slice();interviewSet.kind=kind;interviewIndex=-1;}
+    interviewIndex++;
+    if(interviewIndex>=interviewSet.length){show('interviewOut','<article class="card"><b>Practice set completed.</b><p>You have answered all five questions. Start again to repeat the set and improve your answers.</p></article>');document.getElementById('interviewProgress').textContent='Completed · 5 of 5 questions';return;}
+    currentInterviewQuestion=interviewSet[interviewIndex];
+    interviewForm.elements.answer.value='';
+    document.getElementById('interviewProgress').textContent='Question '+(interviewIndex+1)+' of '+interviewSet.length+' · '+kind;
+    show('interviewOut','<h3>Question '+(interviewIndex+1)+' · '+safe(role)+'</h3><article class="card"><b>'+safe(currentInterviewQuestion)+'</b></article><p class="rolehint">Answer with a clear structure: context or problem → what you personally did → result or learning. Use a specific example where possible.</p>');
+    speakText(currentInterviewQuestion);
+  }
+  document.getElementById('questionBtn')?.addEventListener('click',()=>{interviewSet=[];renderInterviewQuestion();});
+  document.getElementById('nextQuestionBtn')?.addEventListener('click',renderInterviewQuestion);
+  if(interviewForm)interviewForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    const answer=String(interviewForm.elements.answer.value||'').trim();
+    if(!currentInterviewQuestion){show('interviewOut','<p>Click <b>Give me a question</b> to start before reviewing your answer.</p>');return;}
+    if(!answer){show('interviewOut','<p>Please write or dictate your answer before reviewing it.</p>');return;}
+    const words=answer.split(/\s+/).filter(Boolean).length;
+    const hasExample=/for example|such as|when i|during|while working|in my project/i.test(answer);
+    const hasAction=/i (built|created|designed|implemented|analysed|analyzed|tested|led|fixed|learned|developed|worked|used|improved|handled)/i.test(answer);
+    const hasOutcome=/result|therefore|so that|improved|reduced|increased|completed|learned|achieved|impact/i.test(answer);
+    const clarity=Math.min(5,Math.max(1,Math.round(words/25)));
+    const example=hasExample?5:2, ownership=hasAction?5:2, outcome=hasOutcome?5:2;
+    const total=Math.round((clarity+example+ownership+outcome)/20*100);
+    const tips=[];
+    if(words<35)tips.push('Add detail: aim for roughly 60–120 words for a typical spoken answer, unless the interviewer asks for a short response.');
+    if(!hasExample)tips.push('Add one concrete example so the interviewer can verify your experience.');
+    if(!hasAction)tips.push('Explain your personal contribution using “I…” statements, not only what the team did.');
+    if(!hasOutcome)tips.push('Finish with the outcome, what changed, or what you learned.');
+    if(!tips.length)tips.push('Good structure detected. Make the answer more convincing by adding a specific detail, metric, or technical decision you can explain.');
+    const resultHtml='<h3>Answer evaluation</h3><article class="card"><div class="matchtop"><b>Practice rubric score</b><span class="matchscore">'+total+'/100</span></div><div class="meter"><span style="width:'+total+'%"></span></div><p class="rolehint">Heuristic feedback based on answer structure and keywords. It does not assess factual correctness, technical depth, confidence, or hiring potential.</p><div class="rubric"><div><b>'+clarity+'/5</b>Detail and clarity</div><div><b>'+example+'/5</b>Specific example</div><div><b>'+ownership+'/5</b>Personal contribution</div><div><b>'+outcome+'/5</b>Result or learning</div></div></article><article class="card"><b>Suggestions to improve</b><ul>'+tips.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul></article><p class="fine">For a stronger evaluation of technical correctness and role-specific quality, connect this page to a secure AI backend. This offline version does not send your answer to Gemini or another AI service.</p>';
+    show('interviewOut',resultHtml);
+  });
+  bindForm('jobsForm',(d)=>{const role=String(d.get('role')||'entry level jobs').trim(),loc=String(d.get('location')||'India').trim(),skills=String(d.get('skills')||'').trim();const q=encodeURIComponent(role+' jobs '+loc+' '+skills);show('jobsOut','<h3>Job search links</h3><div class="joblinks"><a target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(role)+'&location='+encodeURIComponent(loc)+'">LinkedIn Jobs ↗</a><a target="_blank" rel="noopener" href="https://www.naukri.com/'+encodeURIComponent(role.toLowerCase().replace(/\s+/g,'-'))+'-jobs">Naukri ↗</a><a target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'">Search web ↗</a><a target="_blank" rel="noopener" href="https://www.ncs.gov.in/">National Career Service ↗</a></div><p class="fine">Review each listing carefully and apply only through trusted employer or job-board pages.</p>');});
+  bindForm('profileForm',(d)=>{const role=String(d.get('target')||'entry-level professional').trim(),profile=String(d.get('profile')||'').trim();if(!profile){show('profileOut','<p>Enter your real skills, education and project experience first.</p>');return;}show('profileOut','<h3>Profile draft</h3><article class="card"><b>'+safe(role)+' | Early-career professional</b><p>'+safe(profile.slice(0,900))+'</p></article><p class="fine">Edit this draft to keep it accurate. Add measurable achievements only when you can verify them.</p>');});
+  bindForm('salaryForm',(d)=>{const role=String(d.get('role')||'career role').trim(),loc=String(d.get('location')||'India').trim(),level=String(d.get('level')||'Entry level');const q=encodeURIComponent(role+' salary '+loc+' '+level);show('salaryOut','<h3>Salary research sources</h3><p>Compare recent salary reports for <b>'+safe(role)+'</b> in <b>'+safe(loc)+'</b> at <b>'+safe(level)+'</b>.</p><div class="joblinks"><a target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'">Search current salary reports ↗</a><a target="_blank" rel="noopener" href="https://www.glassdoor.co.in/Salaries/index.htm">Glassdoor Salaries ↗</a><a target="_blank" rel="noopener" href="https://www.ambitionbox.com/salaries">AmbitionBox Salaries ↗</a></div><p class="fine">Salary varies by city, employer, skills and experience. Verify dates and sample sizes before relying on estimates.</p>');});
+  bindForm('chatForm',(d)=>{const q=String(d.get('message')||document.getElementById('chatInput').value||'').trim();if(!q)return;const log=document.getElementById('chatlog');const user=document.createElement('div');user.className='bubble user';user.textContent=q;log.appendChild(user);const bot=document.createElement('div');bot.className='bubble bot';bot.textContent='I can help you explore this in the demo. Try Career match for role suggestions, Learning plan for a step-by-step path, or Job search for current listings. This offline chat does not connect to a live AI model.';log.appendChild(bot);document.getElementById('chatInput').value='';log.scrollTop=log.scrollHeight;});
+
+})();
+</script>
+
+<script>
+(function(){
+  const suggestionMap={
+    chat:['Ask one focused question at a time and include your branch, year and goal.','Request a practical next step rather than a generic list.'],
+    career:['Enter skills you can demonstrate, not skills you only plan to learn.','Compare role requirements with your current projects before choosing a path.'],
+    resume:['Tailor the resume to one target role and use evidence for every skill.','Describe project outcomes and your individual contribution; never invent metrics.'],
+    roadmap:['Choose a realistic weekly study time and finish one portfolio project before adding another.','Review progress every two weeks and adjust the plan based on what you can build.'],
+    interview:['Answer the exact question first, then give a specific example and result.','Speak naturally; do not memorise a long scripted answer.'],
+    jobs:['Check eligibility, location, date and employer before applying.','Track applications and tailor your resume to each relevant opening.'],
+    profile:['Use a clear role-focused headline and only list skills you can explain.','Add a project link and describe what you personally built.'],
+    salary:['Compare recent data for the same city, role and experience level.','Check sample size and fixed versus variable pay before drawing conclusions.']
+  };
+  document.querySelectorAll('.panel').forEach(panel=>{
+    const key=panel.id.replace('panel-','');
+    const head=panel.querySelector('.panelhead');
+    if(head && suggestionMap[key]){
+      const box=document.createElement('aside');box.className='suggestion-box';
+      box.innerHTML='<strong>✦ Smart suggestions</strong><ul>'+suggestionMap[key].map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+      head.insertAdjacentElement('afterend',box);
+    }
+  });
+  // Floating voice assistant plus a dedicated dictation control beside every text field.
+  // Speech recognition is browser-provided; it is not a semantic AI assistant.
+  // Floating browser voice assistant. Microphone support depends on browser and permission.
+  const launch=document.createElement('button');launch.className='voice-launch';launch.type='button';launch.textContent='🎙 Voice assistant';launch.setAttribute('aria-label','Open voice assistant');
+  const panel=document.createElement('section');panel.className='voice-panel';panel.innerHTML='<h3>Voice assistant</h3><p>Speak to fill the field you last selected, or use the assistant to read the current section aloud.</p><div class="voice-actions"><button type="button" id="voiceListen">🎙 Speak / dictate</button><button type="button" class="secondary" id="voiceRead">🔊 Read this section</button></div><div class="voice-status" id="voiceStatus" aria-live="polite">Ready. Allow microphone access when prompted.</div><p class="fine">Voice recognition uses your browser speech service and may require internet access. Availability varies by browser. Your microphone audio is not handled by the app server.</p>';
+  document.body.append(launch,panel);
+  launch.addEventListener('click',()=>panel.classList.toggle('open'));
+  let lastTarget=null;
+  document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=file]),textarea'))lastTarget=e.target;});
+
+  // Add a microphone button beside every editable text field, including dynamically added fields.
+  function addFieldVoiceButtons(){
+    document.querySelectorAll('input:not([type=file]):not([type=number]),textarea').forEach(field=>{
+      if(field.dataset.voiceReady==='1')return;
+      field.dataset.voiceReady='1';
+      const wrap=document.createElement('span');wrap.className='field-voice-wrap';
+      field.parentNode.insertBefore(wrap,field);wrap.appendChild(field);
+      const mic=document.createElement('button');mic.type='button';mic.className='field-mic';mic.textContent='🎙';mic.title='Dictate into this field';mic.setAttribute('aria-label','Dictate into '+(field.name||'text field'));
+      mic.addEventListener('click',()=>startDictation(field));wrap.appendChild(mic);
+    });
+  }
+  function startDictation(target){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const status=document.getElementById('voiceStatus');
+    if(!SR){if(status)status.textContent='Speech recognition is unavailable. Try Chrome or Edge, or type instead.';return;}
+    const rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;
+    if(status)status.textContent='Listening for '+(target.name||'your answer')+'…';
+    rec.onresult=e=>{const t=e.results[0][0].transcript;target.value=(target.value?target.value+' ':'')+t;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));target.focus();if(status)status.textContent='Speech added to the selected field.';};
+    rec.onerror=e=>{if(status)status.textContent='Microphone issue: '+e.error+'. Check browser permission.';};
+    try{rec.start();}catch(e){if(status)status.textContent='Could not start microphone. Close another voice session and retry.';}
+  }
+  addFieldVoiceButtons();
+  const voiceObserver=new MutationObserver(addFieldVoiceButtons);
+  voiceObserver.observe(document.body,{childList:true,subtree:true});
+
+  window.speakText=function(text){if(!('speechSynthesis' in window)||!text)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).slice(0,1800));u.lang='en-IN';u.rate=1;window.speechSynthesis.speak(u);};
+  document.getElementById('voiceRead').addEventListener('click',()=>{
+    const active=document.querySelector('.panel.active');
+    const content=active?active.innerText:document.querySelector('main').innerText;
+    window.speakText(content.slice(0,1800));document.getElementById('voiceStatus').textContent='Reading the active section aloud.';
+  });
+  document.getElementById('voiceListen').addEventListener('click',()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const status=document.getElementById('voiceStatus');
+    if(!SR){status.textContent='Speech recognition is not supported in this browser. Try Chrome or Edge, or type your answer.';return;}
+    const recognition=new SR();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+    status.textContent='Listening… speak now.';
+    recognition.onresult=e=>{
+      const transcript=e.results[0][0].transcript;
+      const target=lastTarget&&document.contains(lastTarget)?lastTarget:document.getElementById('chatInput');
+      if(target){target.value=(target.value?target.value+' ':'')+transcript;target.dispatchEvent(new Event('input',{bubbles:true}));target.focus();status.textContent='Added your speech to the selected field.';}
+      else status.textContent='Recognised: '+transcript;
+    };
+    recognition.onerror=e=>{status.textContent='Microphone issue: '+e.error+'. Check browser permission and try again.';};
+    recognition.onend=()=>{if(status.textContent==='Listening… speak now.')status.textContent='No speech detected. Try again.';};
+    try{recognition.start();}catch(err){status.textContent='Could not start microphone. Close another voice session and retry.';}
+  });
+
+  // Career comparison: transparent qualitative guidance, no invented salary or demand scores.
+  const careerProfiles = {
+    "AI Engineer": {work:"Build AI-powered products and integrate models, LLMs and APIs into applications.",skills:"Python, APIs, software engineering, prompt design, evaluation, data handling; ML fundamentals.",math:"Moderate; higher for model-focused work.",coding:"High",proof:"Ship an AI application with retrieval, evaluation, safety checks and deployment.",entry:"Software or Python foundations plus practical AI projects; demonstrate reliable product behaviour.",fit:"You enjoy building user-facing intelligent tools and connecting models to real workflows.",trade:"Tools change quickly; production quality, evaluation and debugging matter more than prompt tricks."},
+    "Machine Learning Engineer": {work:"Prepare data, train or adapt models, evaluate performance and deploy ML systems.",skills:"Python, SQL, statistics, linear algebra, scikit-learn, PyTorch/TensorFlow, MLOps.",math:"High",coding:"High",proof:"Train a baseline, compare models, explain metrics, and deploy a reproducible inference service.",entry:"Strong programming, ML theory, experiments and model evaluation portfolio.",fit:"You like experimentation, algorithms, data and improving measurable model performance.",trade:"Requires deeper ML and maths; many roles expect strong engineering experience."},
+    "Data Scientist": {work:"Explore data, frame business questions, run statistical analysis and build predictive models.",skills:"Python/R, SQL, statistics, experimentation, visualization, communication, ML.",math:"High",coding:"Medium–high",proof:"End-to-end analysis with a clear question, reproducible notebook, validation and business recommendation.",entry:"Statistics and SQL are essential; demonstrate analytical reasoning and communication.",fit:"You enjoy asking questions, finding patterns and explaining evidence.",trade:"Some roles are analytics-heavy rather than model-building; clarify the actual job description."},
+    "Data Analyst": {work:"Turn operational data into reports, dashboards and actionable insights.",skills:"SQL, Excel, Power BI/Tableau, data cleaning, basic statistics, storytelling.",math:"Low–moderate",coding:"Low–medium",proof:"A dashboard plus SQL analysis that answers a concrete business question.",entry:"Often a more accessible starting point; show SQL, spreadsheet and dashboard capability.",fit:"You enjoy practical problem-solving and communicating findings to teams.",trade:"Routine reporting can be automated; build analytical judgement and domain knowledge."},
+    "Software Engineer": {work:"Design, build, test and maintain software applications and services.",skills:"One language deeply, DSA, OOP, databases, APIs, testing, Git, system design basics.",math:"Low–moderate",coding:"Very high",proof:"A deployed, tested application with clean code, documentation and meaningful users or use cases.",entry:"DSA plus strong projects and software fundamentals are common screening requirements.",fit:"You enjoy coding, debugging, architecture and building dependable products.",trade:"Broad field; competition can be high, so choose a domain and build depth."},
+    "Data Engineer": {work:"Build data pipelines, warehouses and infrastructure that make data reliable and usable.",skills:"SQL, Python, ETL/ELT, data modelling, warehouses, orchestration, cloud, Spark basics.",math:"Moderate",coding:"High",proof:"A pipeline that ingests, validates, transforms and serves data with monitoring.",entry:"Strong SQL and programming; understand databases and pipeline reliability.",fit:"You like backend systems, data infrastructure and solving reliability problems.",trade:"Less visible end-user output; operational reliability and cloud costs matter."},
+    "Cybersecurity Engineer": {work:"Protect systems through security engineering, monitoring, testing and incident response.",skills:"Networking, Linux, OS, scripting, security fundamentals, cloud security, SIEM basics.",math:"Low–moderate",coding:"Medium",proof:"A legal home lab with documented threat model, hardening and defensive detection.",entry:"Build networking/Linux foundations and demonstrate ethical, defensive lab work.",fit:"You enjoy investigation, systems thinking and understanding how systems fail.",trade:"Requires continuous learning and careful ethics; never test systems without permission."},
+    "Cloud / DevOps Engineer": {work:"Automate infrastructure, deployments, observability and reliable cloud operations.",skills:"Linux, networking, scripting, Git, CI/CD, containers, cloud, infrastructure as code.",math:"Low–moderate",coding:"Medium–high",proof:"Containerized app deployed with CI/CD, logs, monitoring and rollback instructions.",entry:"Demonstrate Linux, networking, Git and a working deployment pipeline.",fit:"You like automation, infrastructure, troubleshooting and system reliability.",trade:"On-call and operational pressure may occur; cloud services and costs evolve."}
+  };
+  const compareBtn=document.getElementById('compareCareersBtn');
+  if(compareBtn) compareBtn.addEventListener('click',()=>{
+    const selected=[...document.querySelectorAll('#compareOptions input:checked')].map(x=>x.value);
+    const out=document.getElementById('compareOut');
+    if(selected.length<2||selected.length>4){out.innerHTML='<p class="fine">Please select between two and four careers.</p>';return;}
+    const rows=[
+      ['Typical work',p=>p.work],['Core skills',p=>p.skills],['Math intensity',p=>p.math],['Coding intensity',p=>p.coding],
+      ['Portfolio proof',p=>p.proof],['Typical entry preparation',p=>p.entry],['Good fit if…',p=>p.fit],['Trade-offs to consider',p=>p.trade]
+    ];
+    out.innerHTML='<h3>Career comparison</h3><p class="fine">Qualitative comparison only. “High” or “moderate” describes typical skill emphasis, not a universal requirement.</p><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>Dimension</th>'+selected.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([label,get])=>'<tr><td>'+label+'</td>'+selected.map(x=>'<td>'+get(careerProfiles[x])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="compare-note"><strong>Practical next step:</strong> Pick your top two options. Spend 5–7 days on a small beginner task for each, then rate your interest, frustration tolerance and desire to continue. Evidence from trying the work is more useful than choosing from job titles alone.</div>';
+    if(window.speakText) window.speakText('Career comparison generated for '+selected.join(', ')+'. Review the comparison table and practical next step.');
+  });
+})();
+</script>
+
+</body></html>
